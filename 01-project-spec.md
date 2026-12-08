@@ -2,7 +2,7 @@
 
 ## 1. Project overview
 
-SplitMate is a Java-based group expense and cost-of-living management
+PennyPal is a Java-based group expense and cost-of-living management
 application for international university students, especially students
 sharing off-campus accommodation. It helps roommates record common
 expenses, calculate individual shares, monitor settlements and

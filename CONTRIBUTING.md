@@ -1,4 +1,4 @@
-# Contributing to SplitMate
+# Contributing to PennyPal
 
 ## Before coding
 

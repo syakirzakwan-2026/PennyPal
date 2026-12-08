@@ -1,4 +1,4 @@
-# SplitMate Team Task Board
+# PennyPal Team Task Board
 
 Copy these tasks into GitHub Issues or Projects if your team uses them.
 

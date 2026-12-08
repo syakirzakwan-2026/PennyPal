@@ -2,7 +2,7 @@
 
 ## 1. Purpose
 
-The AI feature is called **SplitMate AI --- Group Financial Insights**.
+The AI feature is called **PennyPal AI --- Group Financial Insights**.
 
 It analyses a summary calculated by the Java backend and generates a
 plain-language explanation with practical budgeting suggestions.
@@ -121,7 +121,7 @@ The Java backend should insert calculated values into a prompt similar
 to:
 
 ``` text
-You are SplitMate AI, a helpful budgeting assistant for university students.
+You are PennyPal AI, a helpful budgeting assistant for university students.
 
 Analyse the following group expense summary.
 Use only the facts provided. Do not invent prices, transactions,

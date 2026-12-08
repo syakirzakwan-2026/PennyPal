@@ -15,11 +15,11 @@ splits or write directly to data files.
 
 ## 2. Suggested package structure
 
-Use one root package, for example `splitmate`.
+Use one root package, for example `pennypal`.
 
 ``` text
 src/
-└── splitmate/
+└── pennypal/
     ├── Main.java
     ├── model/
     │   ├── User.java

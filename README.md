@@ -1,4 +1,4 @@
-# SplitMate
+# PennyPal
 
 ## AI-Powered Group Expense & Cost-of-Living Manager for International University Students
 
@@ -6,7 +6,7 @@
 **Project type:** Java backend + graphical user interface (GUI)\
 **Team size:** 4 students
 
-SplitMate helps international university students living in shared or
+PennyPal helps international university students living in shared or
 off-campus accommodation record shared expenses, calculate each person's
 share, track settlements, view payment reminders, compare spending with
 stored cost-of-living estimates, convert currencies using saved
@@ -34,13 +34,13 @@ reference rates, and request AI-generated financial insights.
 2.  The student creates a household/group and adds registered members.
 3.  A group member records an expense, identifies who paid, selects the
     participants and chooses equal or custom splitting.
-4.  SplitMate calculates each participant's share and creates settlement
+4.  PennyPal calculates each participant's share and creates settlement
     records.
 5.  Members record/confirm settlements. The application displays pending
     and overdue items.
 6.  Students can view stored area cost estimates and convert prices
     using saved reference rates.
-7.  SplitMate AI can analyse a summary of the group's recorded expenses
+7.  PennyPal AI can analyse a summary of the group's recorded expenses
     and generate insights.
 
 ## 3. Recommended MVP (build this first)
@@ -149,7 +149,7 @@ treated as **reference estimates**, not live market data or guaranteed
 prices. Store the source and last-updated date for each dataset. If the
 team uses sample figures, label them clearly as sample/demo data.
 
-SplitMate records and tracks settlements; it does not transfer money or
+PennyPal records and tracks settlements; it does not transfer money or
 connect to banks. A student marking a settlement as paid is a record
 within the application, not proof of a bank transfer.
 

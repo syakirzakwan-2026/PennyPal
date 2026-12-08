@@ -8,7 +8,7 @@ submitting.
 
 ### 1. Introduction
 
--   [ ] **1.1 Project Overview:** Explain SplitMate, its target users
+-   [ ] **1.1 Project Overview:** Explain PennyPal, its target users
     and the problem it addresses.
 -   [ ] **1.2 Objectives:** List 3--5 clear objectives.
 -   [ ] **1.3 Scope and User Roles:** Explain Student and optional Admin
