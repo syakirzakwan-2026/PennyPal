@@ -1,0 +1,11 @@
+data/users.txt
+data/groups.txt
+data/memberships.txt
+data/expenses.txt
+data/expense_shares.txt
+data/settlements.txt
+data/reminders.txt
+data/trips.txt
+data/trip_members.txt
+data/trip_expenses.txt
+data/ai_log.txt

@@ -49,6 +49,14 @@ public class MainWeb {
         }
 
         int port = 8080;
+        // Render and other hosts assign the port via the PORT environment variable
+        String portEnv = System.getenv("PORT");
+        if (portEnv != null) {
+            try {
+                port = Integer.parseInt(portEnv);
+            } catch (NumberFormatException ignored) {
+            }
+        }
         if (args.length > 0) {
             try {
                 port = Integer.parseInt(args[0]);

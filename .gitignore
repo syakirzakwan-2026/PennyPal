@@ -14,3 +14,5 @@ out/
 data/trips.txt
 data/trip_members.txt
 data/trip_expenses.txt
+out/
+*.class

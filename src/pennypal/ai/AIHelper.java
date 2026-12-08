@@ -26,8 +26,15 @@ public class AIHelper {
     private String model;
     private boolean configLoaded = false;
 
-    /** Loads config.txt from the working directory (or config path given). */
+    /** Loads config from environment variables first (cloud hosts), then falls back to config.txt. */
     public void loadConfig(String configPath) throws AIServiceException {
+        apiKey = System.getenv("AI_API_KEY");
+        apiUrl = System.getenv("AI_API_URL");
+        model = System.getenv("AI_MODEL");
+        if (apiKey != null && !apiKey.isEmpty() && apiUrl != null && !apiUrl.isEmpty() && model != null && !model.isEmpty()) {
+            configLoaded = true;
+            return;
+        }
         apiKey = null;
         apiUrl = null;
         model = null;
