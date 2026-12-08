@@ -395,3 +395,12 @@ label { font-size: 13px; color: var(--muted); display: block; margin-top: 8px; }
 }
 .quote-footer::before { content: "\201C"; color: var(--accent); font-size: 22px; margin-right: 6px; }
 .quote-footer::after { content: "\201D"; color: var(--accent); font-size: 22px; margin-left: 6px; }
+
+/* ---------- auth buttons centered ---------- */
+.auth-card .btn,
+.auth-card button {
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+  width: 60%;
+}
