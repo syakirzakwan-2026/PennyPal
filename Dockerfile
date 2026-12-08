@@ -1,11 +1,13 @@
 # PennyPal cloud deployment (Render.com or any Docker host)
+# The web UI runs on plain JDK; JavaFX desktop files are excluded from this build.
 FROM eclipse-temurin:21-jdk
 
 WORKDIR /app
 
-# JavaFX is only needed for the desktop app; the web UI runs on plain JDK
 COPY src/ src/
-RUN javac -d out $(find src -name "*.java")
+# remove JavaFX-only classes (desktop app) - the web server does not use them
+RUN rm -rf src/pennypal/ui src/pennypal/Main.java \
+    && javac -d out $(find src -name "*.java")
 
 # reference data (living costs, exchange rates) ships with the repo;
 # runtime data files (users, expenses...) are created on first start
