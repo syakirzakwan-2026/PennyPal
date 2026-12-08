@@ -34,6 +34,13 @@ $("btn-show-login").onclick = () => {
   $("auth-message").textContent = "";
 };
 
+$("login-password").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") $("btn-login").click();
+});
+$("login-email").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") $("btn-login").click();
+});
+
 $("btn-login").onclick = async () => {
   try {
     currentUser = await api("/api/login", {
@@ -45,6 +52,10 @@ $("btn-login").onclick = async () => {
     $("auth-message").textContent = e.message;
   }
 };
+
+$("reg-language").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") $("btn-register").click();
+});
 
 $("btn-register").onclick = async () => {
   try {
@@ -732,5 +743,23 @@ $("btn-create-trip").onclick = async () => {
     loadTrips();
   } catch (e) {
     $("trip-create-message").textContent = e.message;
+  }
+};
+
+
+// ---------- create group from the no-group gate ----------
+$("btn-gate-create-group").onclick = async () => {
+  const name = $("gate-group-name").value.trim();
+  if (!name) {
+    $("gate-group-message").textContent = "Enter a group name first.";
+    return;
+  }
+  try {
+    await api("/api/group-create", { userId: currentUser.userId, name });
+    $("gate-group-message").textContent = "";
+    refreshAll(); // gates disappear automatically now that a group exists
+    goTab("dashboard");
+  } catch (e) {
+    $("gate-group-message").textContent = e.message;
   }
 };

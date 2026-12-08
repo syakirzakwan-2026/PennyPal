@@ -319,6 +319,24 @@ public class WebServer {
                 }
                 return;
             }
+            case "/api/group-create": {
+                String groupName = Json.getString(body, "name");
+                String userId = Json.getString(body, "userId");
+                boolean ok = groupManager.createGroup(groupName, userId, DateUtil.today());
+                if (ok) {
+                    try {
+                        fileManager.saveGroups();
+                        fileManager.saveMemberships();
+                    } catch (IOException e) {
+                        sendJson(ex, 500, "{\"error\":\"Group created in memory but file save failed.\"}");
+                        return;
+                    }
+                    sendJson(ex, 200, "{\"ok\":true}");
+                } else {
+                    sendJson(ex, 400, "{\"error\":\"Group name cannot be empty or contain '|'.\"}");
+                }
+                return;
+            }
             case "/api/trips": {
                 String userId = Json.getString(body, "userId");
                 sendJson(ex, 200, buildTripsJson(userId));
