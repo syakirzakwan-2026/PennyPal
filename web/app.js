@@ -85,6 +85,15 @@ $("btn-logout").onclick = () => {
 
 function enterApp() {
   $("auth-screen").classList.add("hidden");
+
+  // branded splash: logo pops in, bar fills, then fades out into the app
+  const splash = $("login-transition");
+  splash.classList.remove("hidden", "fade-out");
+  // force a reflow so the animation restarts on repeat logins
+  void splash.offsetWidth;
+  setTimeout(() => splash.classList.add("fade-out"), 1600);
+  setTimeout(() => splash.classList.add("hidden"), 2050);
+
   $("app-screen").classList.remove("hidden");
   $("welcome-label").textContent = `Hi, ${currentUser.username || currentUser.name} (${currentUser.userId})`;
   // always land on the AI Home page after signing in
