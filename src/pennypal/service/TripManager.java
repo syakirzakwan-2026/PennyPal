@@ -261,6 +261,27 @@ public class TripManager {
         return total;
     }
 
+    /** Registered students not yet in this trip (for the add-member dropdown). */
+    public User[] getCandidateMembers(String tripId) {
+        User[] all = userManager.getUsersArray();
+        int total = userManager.getUserCount();
+        int matches = 0;
+        for (int i = 0; i < total; i++) {
+            if (!isTripMember(tripId, all[i].getUserId())) {
+                matches++;
+            }
+        }
+        User[] result = new User[matches];
+        int index = 0;
+        for (int i = 0; i < total; i++) {
+            if (!isTripMember(tripId, all[i].getUserId())) {
+                result[index] = all[i];
+                index++;
+            }
+        }
+        return result;
+    }
+
     /** Trip indexes the user belongs to (result array of indexes). */
     public int[] getTripIndexesForUser(String userId) {
         int matches = 0;

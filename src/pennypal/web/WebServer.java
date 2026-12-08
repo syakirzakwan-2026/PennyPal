@@ -195,11 +195,34 @@ public class WebServer {
                 try {
                     settlementManager.recordPayment(Json.getString(body, "settlementId"),
                             Math.round(Double.parseDouble(Json.getString(body, "amount")) * 100),
-                            DateUtil.today());
+                            DateUtil.today(),
+                            Json.getString(body, "receiptName"));
                     fileManager.saveSettlements();
                     sendJson(ex, 200, "{\"ok\":true}");
                 } catch (Exception e) {
                     sendJson(ex, 400, "{\"error\":\"" + Json.escape(e.getMessage()) + "\"}");
+                }
+                return;
+            }
+            case "/api/receipt-upload": {
+                // stores the uploaded receipt file under data/receipts/<settlementId>_<filename>
+                String settlementId = Json.getString(body, "settlementId");
+                String fileName = Json.getString(body, "fileName").replaceAll("[^A-Za-z0-9._-]", "_");
+                String content = Json.getString(body, "content"); // base64 from the browser
+                if (fileName.isEmpty() || content.isEmpty()) {
+                    sendJson(ex, 400, "{\"error\":\"Missing file.\"}");
+                    return;
+                }
+                try {
+                    byte[] bytes = java.util.Base64.getDecoder().decode(content);
+                    java.io.File dir = new java.io.File("data/receipts");
+                    dir.mkdirs();
+                    java.nio.file.Files.write(
+                            new java.io.File(dir, settlementId + "_" + fileName).toPath(), bytes);
+                    sendJson(ex, 200, "{\"ok\":true,\"receiptName\":\"" + Json.escape(fileName) + "\"}");
+                } catch (Exception e) {
+                    sendJson(ex, 400, "{\"error\":\"Could not store receipt: "
+                            + Json.escape(e.getMessage()) + "\"}");
                 }
                 return;
             }
@@ -486,7 +509,9 @@ public class WebServer {
                     .append("\",\"amount\":\"").append(ExpenseManager.centsToString(s.getAmountInCents()))
                     .append("\",\"due\":\"").append(s.getDueDate())
                     .append("\",\"status\":\"").append(s.getStatus())
-                    .append(overdue ? " (OVERDUE)" : "").append("\"}");
+                    .append(overdue ? " (OVERDUE)" : "")
+                    .append("\",\"receipt\":\"").append(Json.escape(
+                            s.getReceiptName() == null ? "" : s.getReceiptName())).append("\"}");
         }
         sb.append("],");
 
@@ -741,6 +766,17 @@ public class WebServer {
                             .append("\",\"contribution\":\"").append(ExpenseManager.centsToString(tripManager.getMemberContributionCents(m)))
                             .append("\"}");
                 }
+            }
+            sb.append("],\"candidates\":[");
+            first = true;
+            User[] candidates = tripManager.getCandidateMembers(tripId);
+            for (int c = 0; c < candidates.length; c++) {
+                if (!first) {
+                    sb.append(",");
+                }
+                first = false;
+                sb.append("{\"id\":\"").append(candidates[c].getUserId())
+                        .append("\",\"name\":\"").append(Json.escape(candidates[c].getFullName())).append("\"}");
             }
             sb.append("],\"expenses\":[");
             first = true;

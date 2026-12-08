@@ -205,6 +205,7 @@
         </thead><tbody></tbody></table>
         <div class="form-row">
           <input id="pay-amount" placeholder="Amount e.g. 50.00">
+          <input type="file" id="pay-receipt" accept="image/*,.pdf" style="padding:8px">
           <button id="btn-pay" class="btn primary">Record payment on selected</button>
         </div>
         <p id="pay-message" class="error"></p>
@@ -290,6 +291,8 @@
             <p id="profile-role" class="muted"></p>
           </div>
         </div>
+        <h3>My groups</h3>
+        <ul id="profile-groups" class="reminder-list"><li class="muted">Not in any group yet.</li></ul>
         <div class="grid2">
           <div>
             <label>Full name</label>

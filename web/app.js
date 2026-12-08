@@ -308,9 +308,35 @@ $("btn-pay").onclick = async () => {
     return;
   }
   try {
-    await api("/api/pay", { settlementId: selectedSettlement, amount: $("pay-amount").value });
+    // optional receipt attachment (read as base64, stored server-side)
+    let receiptName = "";
+    const fileInput = $("pay-receipt");
+    if (fileInput.files.length) {
+      const file = fileInput.files[0];
+      if (file.size > 2 * 1024 * 1024) {
+        $("pay-message").textContent = "Receipt must be under 2 MB.";
+        return;
+      }
+      const b64 = await new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result.split(",")[1]);
+        reader.readAsDataURL(file);
+      });
+      const up = await api("/api/receipt-upload", {
+        settlementId: selectedSettlement,
+        fileName: file.name,
+        content: b64,
+      });
+      receiptName = up.receiptName;
+    }
+    await api("/api/pay", {
+      settlementId: selectedSettlement,
+      amount: $("pay-amount").value,
+      receiptName,
+    });
     $("pay-message").textContent = "";
     $("pay-amount").value = "";
+    fileInput.value = "";
     loadSettlements();
     loadDashboard();
   } catch (e) {
@@ -319,12 +345,18 @@ $("btn-pay").onclick = async () => {
 };
 
 // ---------- tools ----------
+let selectedArea = null;
 async function loadAreas() {
   const d = await api("/api/dashboard", { userId: currentUser.userId });
+  const current = selectedArea || $("area-select").value;
   $("area-select").innerHTML = d.areas
     .map((a) => `<option>${a}</option>`)
     .join("");
-  if (d.areas.length) loadLivingCost();
+  if (current && d.areas.includes(current)) {
+    $("area-select").value = current;
+  }
+  selectedArea = $("area-select").value;
+  if (selectedArea) loadLivingCost();
 }
 
 async function loadLivingCost() {
@@ -347,7 +379,10 @@ async function loadLivingCost() {
   }
 }
 
-$("area-select").onchange = loadLivingCost;
+$("area-select").onchange = () => {
+  selectedArea = $("area-select").value;
+  loadLivingCost();
+};
 
 $("btn-convert").onclick = async () => {
   try {
@@ -463,6 +498,11 @@ async function loadProfile() {
   $("prof-language").value = d.language || "EN";
   $("profile-id").textContent = "User ID: " + currentUser.userId;
   $("profile-role").textContent = "Role: " + currentUser.role;
+  // my groups list
+  const dash = await api("/api/dashboard", { userId: currentUser.userId });
+  $("profile-groups").innerHTML = dash.groups.length
+    ? dash.groups.map((g) => `<li>👥 <b>${g.name}</b> (${g.id})</li>`).join("")
+    : `<li class="muted">Not in any group yet — join one from the Group tab.</li>`;
   $("profile-avatar").textContent = (d.name || "U").trim().charAt(0).toUpperCase();
 }
 

@@ -16,6 +16,7 @@ public class Settlement {
     private String dueDate;
     private String status;
     private String paidDate;
+    private String receiptName;
 
     public Settlement(String settlementId, String expenseId, String debtorUserId,
                       String creditorUserId, long amountInCents, String dueDate,
@@ -76,5 +77,13 @@ public class Settlement {
 
     public void setAmountInCents(long amountInCents) {
         this.amountInCents = amountInCents;
+    }
+
+    public String getReceiptName() {
+        return receiptName;
+    }
+
+    public void setReceiptName(String receiptName) {
+        this.receiptName = receiptName;
     }
 }

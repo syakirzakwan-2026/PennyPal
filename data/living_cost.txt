@@ -2,3 +2,15 @@ Example University|Kuala Lumpur|Bangsar|FOOD|65000|MYR|Team sample dataset|2026-
 Example University|Kuala Lumpur|Bangsar|RENT|120000|MYR|Team sample dataset|2026-12-01|SAMPLE
 Example University|Kuala Lumpur|Bangsar|UTILITIES|15000|MYR|Team sample dataset|2026-12-01|SAMPLE
 Example University|Kuala Lumpur|Bangsar|TRANSPORT|12000|MYR|Team sample dataset|2026-12-01|SAMPLE
+Example University|Kuala Lumpur|Cheras|FOOD|50000|MYR|Team sample dataset|2026-12-01|SAMPLE
+Example University|Kuala Lumpur|Cheras|RENT|90000|MYR|Team sample dataset|2026-12-01|SAMPLE
+Example University|Kuala Lumpur|Cheras|UTILITIES|12000|MYR|Team sample dataset|2026-12-01|SAMPLE
+Example University|Kuala Lumpur|Cheras|TRANSPORT|18000|MYR|Team sample dataset|2026-12-01|SAMPLE
+Example University|Kuala Lumpur|Petaling Jaya|FOOD|70000|MYR|Team sample dataset|2026-12-01|SAMPLE
+Example University|Kuala Lumpur|Petaling Jaya|RENT|150000|MYR|Team sample dataset|2026-12-01|SAMPLE
+Example University|Kuala Lumpur|Petaling Jaya|UTILITIES|18000|MYR|Team sample dataset|2026-12-01|SAMPLE
+Example University|Kuala Lumpur|Petaling Jaya|TRANSPORT|10000|MYR|Team sample dataset|2026-12-01|SAMPLE
+Example University|Kuala Lumpur|Cyberjaya|FOOD|45000|MYR|Team sample dataset|2026-12-01|SAMPLE
+Example University|Kuala Lumpur|Cyberjaya|RENT|80000|MYR|Team sample dataset|2026-12-01|SAMPLE
+Example University|Kuala Lumpur|Cyberjaya|UTILITIES|10000|MYR|Team sample dataset|2026-12-01|SAMPLE
+Example University|Kuala Lumpur|Cyberjaya|TRANSPORT|15000|MYR|Team sample dataset|2026-12-01|SAMPLE

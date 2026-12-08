@@ -386,8 +386,12 @@ public class FileManager {
                 continue;
             }
             try {
-                settlementManager.addSettlementDirect(new Settlement(p[0], p[1], p[2], p[3],
-                        Long.parseLong(p[4]), p[5], p[6], denz(p[7])));
+                Settlement loaded = new Settlement(p[0], p[1], p[2], p[3],
+                        Long.parseLong(p[4]), p[5], p[6], denz(p[7]));
+                if (p.length > 8) {
+                    loaded.setReceiptName(denz(p[8]));
+                }
+                settlementManager.addSettlementDirect(loaded);
                 int num = Integer.parseInt(p[0].substring(2));
                 if (num >= maxNumber) {
                     maxNumber = num + 1;
@@ -408,7 +412,8 @@ public class FileManager {
             Settlement s = all[i];
             writer.write(s.getSettlementId() + "|" + s.getExpenseId() + "|" + s.getDebtorUserId()
                     + "|" + s.getCreditorUserId() + "|" + s.getAmountInCents() + "|"
-                    + s.getDueDate() + "|" + s.getStatus() + "|" + nz(s.getPaidDate()));
+                    + s.getDueDate() + "|" + s.getStatus() + "|" + nz(s.getPaidDate())
+                    + "|" + nz(s.getReceiptName()));
             writer.newLine();
         }
         writer.close();

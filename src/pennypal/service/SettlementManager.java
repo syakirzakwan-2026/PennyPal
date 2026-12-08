@@ -113,6 +113,12 @@ public class SettlementManager {
      */
     public void recordPayment(String settlementId, long amountCents, String paidDate)
             throws InvalidSettlementException {
+        recordPayment(settlementId, amountCents, paidDate, "");
+    }
+
+    /** Records a payment with an optional receipt file name. */
+    public void recordPayment(String settlementId, long amountCents, String paidDate, String receiptName)
+            throws InvalidSettlementException {
         Settlement settlement = findSettlementById(settlementId);
         if (settlement == null) {
             throw new InvalidSettlementException("Settlement record not found: " + settlementId);
@@ -133,6 +139,9 @@ public class SettlementManager {
         }
         long remaining = settlement.getAmountInCents() - amountCents;
         settlement.setPaidDate(paidDate);
+        if (receiptName != null && !receiptName.trim().isEmpty()) {
+            settlement.setReceiptName(receiptName.trim());
+        }
         if (remaining == 0) {
             settlement.setStatus(Settlement.STATUS_PAID);
         } else {
