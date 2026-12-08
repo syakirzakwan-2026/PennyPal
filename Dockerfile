@@ -14,5 +14,8 @@ RUN rm -rf src/pennypal/ui src/pennypal/Main.java \
 COPY data/ data/
 RUN mkdir -p data
 
+# HTML/CSS/JS frontend
+COPY web/ web/
+
 EXPOSE 8080
 CMD ["java", "-cp", "out", "pennypal.MainWeb"]
