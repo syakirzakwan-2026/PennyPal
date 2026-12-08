@@ -1,0 +1,4 @@
+Example University|Kuala Lumpur|Bangsar|FOOD|65000|MYR|Team sample dataset|2026-12-01|SAMPLE
+Example University|Kuala Lumpur|Bangsar|RENT|120000|MYR|Team sample dataset|2026-12-01|SAMPLE
+Example University|Kuala Lumpur|Bangsar|UTILITIES|15000|MYR|Team sample dataset|2026-12-01|SAMPLE
+Example University|Kuala Lumpur|Bangsar|TRANSPORT|12000|MYR|Team sample dataset|2026-12-01|SAMPLE

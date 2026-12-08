@@ -1,0 +1,4 @@
+MYR|BDT|28.00|Team sample rate|2026-12-01|SAMPLE
+MYR|IDR|3400.00|Team sample rate|2026-12-01|SAMPLE
+MYR|SGD|0.29|Team sample rate|2026-12-01|SAMPLE
+MYR|USD|0.21|Team sample rate|2026-12-01|SAMPLE
