@@ -361,3 +361,37 @@ label { font-size: 13px; color: var(--muted); display: block; margin-top: 8px; }
 
 #login-transition.fade-out { animation: splashOut 0.4s ease forwards; }
 @keyframes splashOut { to { opacity: 0; visibility: hidden; } }
+
+
+/* ---------- marketing section (Home page scroll-down) ---------- */
+.marketing { margin-top: 40px; text-align: center; }
+.marketing-hero h2 { font-size: 26px; margin-bottom: 8px; }
+.marketing-tag { color: var(--accent); font-weight: 600; margin-bottom: 12px; }
+.marketing-hero p { color: var(--muted); margin: 6px auto; max-width: 560px; }
+.marketing-body { line-height: 1.7; }
+.why-title { margin: 34px 0 16px; font-size: 22px; }
+.why-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+}
+@media (max-width: 800px) { .why-grid { grid-template-columns: 1fr; } }
+.why-card {
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: 14px; padding: 22px 18px; text-align: left;
+  box-shadow: 0 6px 22px rgba(37, 99, 235, 0.1);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.why-card:hover { transform: translateY(-4px); box-shadow: 0 12px 30px rgba(37, 99, 235, 0.18); }
+.why-icon { font-size: 28px; margin-bottom: 8px; }
+.why-card h3 { color: var(--text); font-size: 15px; margin-bottom: 8px; }
+.why-card p { color: var(--muted); font-size: 13px; line-height: 1.6; }
+.marketing-cta { margin: 36px 0 10px; }
+.cta-line { font-size: 18px; font-weight: 700; color: var(--text); }
+.cta-sub { color: var(--accent); font-weight: 600; margin-top: 6px; }
+
+/* ---------- quote footer ---------- */
+.quote-footer {
+  max-width: 880px; margin: 0 auto; padding: 18px 20px 26px;
+  text-align: center; color: var(--muted); font-size: 13px; font-style: italic;
+}
+.quote-footer::before { content: "\201C"; color: var(--accent); font-size: 22px; margin-right: 6px; }
+.quote-footer::after { content: "\201D"; color: var(--accent); font-size: 22px; margin-left: 6px; }

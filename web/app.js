@@ -106,12 +106,30 @@ function enterApp() {
 }
 
 // ---------- tabs ----------
+const QUOTES = [
+  "A penny saved is a penny earned — and a penny split fairly is a friendship kept.",
+  "Roommates who settle together, stay together.",
+  "Track today, settle tomorrow, stress never.",
+  "Shared bills shouldn't mean shared headaches.",
+  "Every ringgit accounted for, every friend still smiling.",
+  "The best budgets are built together.",
+];
+
 document.querySelectorAll(".tab").forEach((btn) => {
   btn.onclick = () => {
     document.querySelectorAll(".tab").forEach((b) => b.classList.remove("active"));
     btn.classList.add("active");
     document.querySelectorAll(".tab-page").forEach((p) => p.classList.add("hidden"));
     $(`tab-${btn.dataset.tab}`).classList.remove("hidden");
+    // rotating quote on every page except Home (Home has the marketing section)
+    const footer = $("quote-footer");
+    if (btn.dataset.tab === "home") {
+      footer.classList.add("hidden");
+    } else {
+      footer.classList.remove("hidden");
+      footer.classList.add("tab-page"); // reuse the fade animation
+      $("quote-text").textContent = QUOTES[Math.floor(Math.random() * QUOTES.length)];
+    }
     refreshAll();
   };
 });
