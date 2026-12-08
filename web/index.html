@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PennyPal — Group Expense Manager</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ============ LOGIN / REGISTER ============ -->
+<div id="auth-screen" class="center-screen">
+  <div class="card auth-card">
+    <div class="logo"><img src="logo.png" alt="PennyPal logo" class="logo-img"> PennyPal</div>
+    <p class="tagline">Group Expense &amp; Cost-of-Living Manager</p>
+
+    <div id="login-form">
+      <input id="login-email" type="email" placeholder="Email">
+      <input id="login-password" type="password" placeholder="Password">
+      <button id="btn-login" class="btn primary">Log in</button>
+      <button id="btn-show-register" class="btn ghost">Create an account</button>
+    </div>
+
+    <div id="register-form" class="hidden">
+      <input id="reg-name" placeholder="Full name">
+      <input id="reg-username" placeholder="Username - shown to everyone as your title">
+      <input id="reg-email" type="email" placeholder="Email">
+      <input id="reg-password" type="password" placeholder="Password (min 4 chars)">
+      <input id="reg-university" placeholder="University">
+      <input id="reg-city" placeholder="City">
+      <input id="reg-area" placeholder="Residential area">
+      <div class="row2">
+        <select id="reg-currency">
+          <option>MYR</option><option>BDT</option><option>IDR</option>
+          <option>USD</option><option>SGD</option><option>PKR</option>
+          <option>INR</option><option>CNY</option>
+        </select>
+        <select id="reg-language">
+          <option value="EN">EN</option><option value="BM">BM</option>
+          <option value="ZH">ZH</option><option value="TA">TA</option>
+        </select>
+      </div>
+      <button id="btn-register" class="btn primary">Register</button>
+      <button id="btn-show-login" class="btn ghost">Back to login</button>
+    </div>
+
+    <p id="auth-message" class="error"></p>
+    <p class="hint">Demo: studenta@example.test / pass</p>
+  </div>
+</div>
+
+<!-- ============ MAIN APP ============ -->
+<div id="app-screen" class="hidden">
+  <header class="topbar">
+    <div class="logo small clickable" id="brand-logo"><img src="logo.png" alt="PennyPal logo" class="logo-img"> PennyPal</div>
+    <nav>
+      <button class="tab active" data-tab="home">Home</button>
+      <button class="tab" data-tab="dashboard">Dashboard</button>
+      <button class="tab" data-tab="group">Group</button>
+      <button class="tab" data-tab="settlements">Settlements</button>
+      <button class="tab" data-tab="tools">Tools</button>
+      <button class="tab" data-tab="analytics">Analytics</button>
+      <button class="tab" data-tab="trips">Trips</button>
+      <button class="tab" data-tab="ai">AI Insights</button>
+      <button class="tab" data-tab="profile">Profile</button>
+    </nav>
+    <div class="user-area">
+      <span id="welcome-label"></span>
+      <button id="btn-logout" class="btn ghost small">Log out</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Home tab: big AI assistant -->
+    <section id="tab-home" class="tab-page">
+      <div class="hero">
+        <h1>Meet your <span class="grad">PennyPal Assistant</span></h1>
+        <p class="hero-sub">PennyPal is a platform to connect you with your housemates —
+          record shared expenses, split bills fairly, settle up on time, and understand your spending.
+          Ask anything below to get started.</p>
+        <div class="ai-hero-box">
+          <div id="home-chat-messages" class="home-chat-messages"></div>
+          <div class="chat-input-row">
+            <input id="home-chat-input" placeholder="Ask me to settle up, check balances, add expenses...">
+            <button id="home-chat-send" class="btn primary">Ask</button>
+          </div>
+        </div>
+        <div class="chips">
+          <button class="chip" data-q="Who owes me money?">💰 Who owes me?</button>
+          <button class="chip" data-q="How do I add an expense?">➕ Add an expense</button>
+          <button class="chip" data-q="How do reminders work?">🔔 Reminders</button>
+          <button class="chip" data-q="Convert MYR to BDT">💱 Convert currency</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Dashboard tab -->
+    <section id="tab-dashboard" class="tab-page hidden">
+      <div id="dashboard-gate" class="gate-overlay hidden">
+        <div class="gate-card">
+          <h3>🔒 Join a group to continue</h3>
+          <p>You need to be added to a group to access this page.
+             Ask a group member to add you (they need your User ID), or create your own group below.</p>
+        </div>
+      </div>
+      <div class="gate-content" id="dashboard-content">
+      <h2>Dashboard</h2>
+      <div class="grid2">
+        <div class="card">
+          <h3>Your groups</h3>
+          <table id="groups-table"><thead><tr><th>ID</th><th>Group</th><th></th></tr></thead>
+            <tbody></tbody></table>
+        </div>
+        <div class="card">
+          <h3>Reminders</h3>
+          <ul id="reminders-list" class="reminder-list"><li>No reminders.</li></ul>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Your settlements</h3>
+        <table id="settlements-table"><thead>
+          <tr><th>ID</th><th>Relationship</th><th>Amount</th><th>Due</th><th>Status</th><th></th></tr>
+        </thead><tbody></tbody></table>
+      </div>
+    </section>
+
+    <!-- Group tab -->
+    <section id="tab-group" class="tab-page hidden">
+      <div id="group-gate" class="gate-overlay hidden">
+        <div class="gate-card">
+          <h3>🔒 Join a group to continue</h3>
+          <p>You need to be added to a group before you can record and view shared expenses.
+             Ask a group member to add you (they need your User ID), or create your own group below.</p>
+        </div>
+      </div>
+      <div class="gate-content" id="group-content">
+      <h2>Group</h2>
+      <div class="card">
+        <label>Open group:
+          <select id="group-select"></select>
+        </label>
+        <p id="members-label" class="muted"></p>
+      </div>
+      <div class="card">
+        <h3>Expense history</h3>
+        <table id="expenses-table"><thead>
+          <tr><th>ID</th><th>Description</th><th>Total</th><th>Paid by</th><th>Date</th><th>Shares</th></tr>
+        </thead><tbody></tbody></table>
+      </div>
+      <div class="card">
+        <h3>Add expense (equal split)</h3>
+        <div class="form-row">
+          <input id="exp-desc" placeholder="Description">
+          <input id="exp-amount" placeholder="Amount e.g. 200.00">
+          <select id="exp-payer"></select>
+        </div>
+        <div id="exp-participants" class="checks"></div>
+        <button id="btn-add-expense" class="btn primary">Add expense</button>
+        <p id="expense-message" class="error"></p>
+      </div>
+      <div class="card">
+        <h3>Add member</h3>
+        <div class="form-row">
+          <select id="member-select"></select>
+          <button id="btn-add-member" class="btn">Add member</button>
+        </div>
+        <p id="member-message" class="error"></p>
+      </div>
+      </div>
+    </section>
+
+    <!-- Settlements tab -->
+    <section id="tab-settlements" class="tab-page hidden">
+      <h2>Settlements</h2>
+      <div class="card">
+        <table id="pay-table"><thead>
+          <tr><th>ID</th><th>Relationship</th><th>Outstanding</th><th>Due</th><th>Status</th></tr>
+        </thead><tbody></tbody></table>
+        <div class="form-row">
+          <input id="pay-amount" placeholder="Amount e.g. 50.00">
+          <button id="btn-pay" class="btn primary">Record payment on selected</button>
+        </div>
+        <p id="pay-message" class="error"></p>
+        <p id="reliability-label" class="muted"></p>
+      </div>
+      </div>
+    </section>
+
+    <!-- Tools tab -->
+    <section id="tab-tools" class="tab-page hidden">
+      <h2>Reference Tools</h2>
+      <p class="notice">All figures come from locally stored reference data — NOT live rates or live prices.</p>
+      <div class="grid2">
+        <div class="card">
+          <h3>Cost of living by area</h3>
+          <select id="area-select"></select>
+          <div id="livingcost-result"></div>
+        </div>
+        <div class="card">
+          <h3>Currency conversion (stored rates)</h3>
+          <div class="form-row">
+            <input id="conv-amount" placeholder="Amount e.g. 200.00">
+            <select id="conv-from">
+              <option>MYR</option><option>BDT</option><option>IDR</option>
+              <option>USD</option><option>SGD</option><option>PKR</option>
+              <option>INR</option><option>CNY</option>
+            </select>
+            <span>→</span>
+            <select id="conv-to">
+              <option>BDT</option><option>MYR</option><option>IDR</option>
+              <option>USD</option><option>SGD</option><option>PKR</option>
+              <option>INR</option><option>CNY</option>
+            </select>
+            <button id="btn-convert" class="btn primary">Convert</button>
+          </div>
+          <p id="convert-result"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Analytics tab -->
+    <section id="tab-analytics" class="tab-page hidden">
+      <h2>Spending Analytics</h2>
+      <div class="card">
+        <h3>Spending by category</h3>
+        <div class="analytics-row">
+          <canvas id="pie-chart" width="260" height="260"></canvas>
+          <table id="category-table" class="analytics-table"><thead>
+            <tr><th>Category</th><th>Amount</th></tr>
+          </thead><tbody></tbody></table>
+        </div>
+        <p id="analytics-total" class="muted"></p>
+      </div>
+      <div class="card">
+        <h3>Monthly spending trend (last 6 months)</h3>
+        <canvas id="trend-chart" width="760" height="260"></canvas>
+      </div>
+    </section>
+
+    <!-- Trips tab -->
+    <section id="tab-trips" class="tab-page hidden">
+      <h2>Trip Mode 🧳</h2>
+      <div class="card">
+        <h3>Create a trip</h3>
+        <div class="form-row">
+          <input id="trip-name" placeholder="Trip name e.g. Langkawi 2027">
+          <input id="trip-budget" placeholder="Budget e.g. 1000.00">
+          <button id="btn-create-trip" class="btn primary">Create trip</button>
+        </div>
+        <p id="trip-create-message" class="error"></p>
+      </div>
+      <div id="trips-container"></div>
+    </section>
+
+    <!-- Profile tab -->
+    <section id="tab-profile" class="tab-page hidden">
+      <h2>My Profile</h2>
+      <div class="card">
+        <div class="profile-header">
+          <div class="avatar" id="profile-avatar">A</div>
+          <div>
+            <p id="profile-id" class="muted"></p>
+            <p id="profile-role" class="muted"></p>
+          </div>
+        </div>
+        <div class="grid2">
+          <div>
+            <label>Full name</label>
+            <input id="prof-name">
+            <label>University</label>
+            <input id="prof-university">
+            <label>City</label>
+            <input id="prof-city">
+          </div>
+          <div>
+            <label>Residential area</label>
+            <input id="prof-area">
+            <label>Home currency</label>
+            <select id="prof-currency">
+              <option>MYR</option><option>BDT</option><option>IDR</option>
+              <option>USD</option><option>SGD</option><option>PKR</option>
+              <option>INR</option><option>CNY</option>
+            </select>
+            <label>Preferred language</label>
+            <select id="prof-language">
+              <option value="EN">EN</option><option value="BM">BM</option>
+              <option value="ZH">ZH</option><option value="TA">TA</option>
+            </select>
+          </div>
+        </div>
+        <button id="btn-save-profile" class="btn primary">Save changes</button>
+        <p id="profile-message" class="error"></p>
+        <p class="notice">Email and password cannot be changed in this prototype.</p>
+      </div>
+    </section>
+
+    <!-- AI tab -->
+    <section id="tab-ai" class="tab-page hidden">
+      <h2>PennyPal AI — Group Financial Insights</h2>
+      <div class="card">
+        <label>Analyse group:
+          <select id="ai-group-select"></select>
+        </label>
+        <button id="btn-ai" class="btn primary">Generate Insights</button>
+        <p class="notice">Java calculates the summary; the AI explains it. Without an API key you get a clear fallback — everything else keeps working.</p>
+        <div id="ai-output" class="ai-output">AI output will appear here.</div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ============ FAQ CHAT WIDGET ============ -->
+<div id="chat-widget">
+  <button id="chat-toggle" title="Ask a question">💬</button>
+  <div id="chat-panel" class="hidden">
+    <div class="chat-header">
+      <span>PennyPal Assistant</span>
+      <button id="chat-close" title="Close">✕</button>
+    </div>
+    <div id="chat-messages"></div>
+    <div class="chat-input-row">
+      <input id="chat-input" placeholder="Ask about expenses, payments...">
+      <button id="chat-send" class="btn primary small">Send</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
