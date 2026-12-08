@@ -103,9 +103,17 @@
              Ask a group member to add you (they need your User ID), or create your own group right here:</p>
           <div class="form-row">
             <input id="gate-group-name" placeholder="Group name e.g. Apartment A">
+            <input id="gate-group-password" placeholder="Group password (optional)">
             <button id="btn-gate-create-group" class="btn primary">Create group</button>
           </div>
           <p id="gate-group-message" class="error"></p>
+          <h3 style="margin-top:18px">Have a join code instead?</h3>
+          <div class="form-row">
+            <input id="gate-join-code" placeholder="Join code e.g. K7P2XQ" style="text-transform:uppercase">
+            <input id="gate-join-password" placeholder="Group password (if required)">
+            <button id="btn-gate-join" class="btn primary">Join group</button>
+          </div>
+          <p id="gate-join-message" class="error"></p>
         </div>
       </div>
       <div class="gate-content" id="dashboard-content">
@@ -138,9 +146,17 @@
              Ask a group member to add you (they need your User ID), or create your own group right here:</p>
           <div class="form-row">
             <input id="gate-group-name" placeholder="Group name e.g. Apartment A">
+            <input id="gate-group-password" placeholder="Group password (optional)">
             <button id="btn-gate-create-group" class="btn primary">Create group</button>
           </div>
           <p id="gate-group-message" class="error"></p>
+          <h3 style="margin-top:18px">Have a join code instead?</h3>
+          <div class="form-row">
+            <input id="gate-join-code" placeholder="Join code e.g. K7P2XQ" style="text-transform:uppercase">
+            <input id="gate-join-password" placeholder="Group password (if required)">
+            <button id="btn-gate-join" class="btn primary">Join group</button>
+          </div>
+          <p id="gate-join-message" class="error"></p>
         </div>
       </div>
       <div class="gate-content" id="group-content">
@@ -150,6 +166,7 @@
           <select id="group-select"></select>
         </label>
         <p id="members-label" class="muted"></p>
+        <p id="joincode-label" class="joincode-box"></p>
       </div>
       <div class="card">
         <h3>Expense history</h3>

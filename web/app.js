@@ -193,6 +193,9 @@ async function loadGroup() {
 
   $("members-label").textContent =
     "Members: " + g.members.map((m) => `${m.name} (${m.id})`).join(", ");
+  $("joincode-label").innerHTML =
+    "Invite friends — share this join code: <b>" + g.joinCode + "</b>"
+    + (g.hasPassword ? " <span class='muted'>(password required)</span>" : " <span class='muted'>(no password)</span>");
 
   const body = $("expenses-table").querySelector("tbody");
   body.innerHTML = g.expenses.length
@@ -755,11 +758,32 @@ $("btn-gate-create-group").onclick = async () => {
     return;
   }
   try {
-    await api("/api/group-create", { userId: currentUser.userId, name });
-    $("gate-group-message").textContent = "";
-    refreshAll(); // gates disappear automatically now that a group exists
-    goTab("dashboard");
+    const d = await api("/api/group-create", {
+      userId: currentUser.userId,
+      name,
+      password: $("gate-group-password").value,
+    });
+    $("gate-group-message").style.color = "var(--accent2)";
+    $("gate-group-message").textContent =
+      "Group created! Share this join code with your housemates: " + d.joinCode;
+    refreshAll();
+    setTimeout(() => goTab("dashboard"), 2500);
   } catch (e) {
     $("gate-group-message").textContent = e.message;
+  }
+};
+
+$("btn-gate-join").onclick = async () => {
+  try {
+    await api("/api/group-join", {
+      userId: currentUser.userId,
+      joinCode: $("gate-join-code").value,
+      password: $("gate-join-password").value,
+    });
+    $("gate-join-message").textContent = "";
+    refreshAll();
+    goTab("dashboard");
+  } catch (e) {
+    $("gate-join-message").textContent = e.message;
   }
 };

@@ -3,6 +3,7 @@ package pennypal.service;
 import pennypal.model.ExpenseGroup;
 import pennypal.model.Student;
 import pennypal.model.User;
+import pennypal.service.DateUtil;
 
 /**
  * Manages groups and memberships. Memberships are kept in a separate
@@ -86,7 +87,23 @@ public class GroupManager {
         return id;
     }
 
+    /** Generates a random 6-character join code (uppercase letters + digits, no ambiguous 0/O/1/I). */
+    public String generateJoinCode() {
+        String alphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+        StringBuilder sb = new StringBuilder();
+        java.util.Random random = new java.util.Random();
+        for (int i = 0; i < 6; i++) {
+            sb.append(alphabet.charAt(random.nextInt(alphabet.length())));
+        }
+        return sb.toString();
+    }
+
     public boolean createGroup(String groupName, String creatorUserId, String createdDate) {
+        return createGroup(groupName, creatorUserId, createdDate, "");
+    }
+
+    /** Creates a group with an auto-generated join code and optional join password. */
+    public boolean createGroup(String groupName, String creatorUserId, String createdDate, String joinPassword) {
         if (groupName == null || groupName.trim().isEmpty()) {
             return false;
         }
@@ -96,11 +113,54 @@ public class GroupManager {
         if (userManager.findUserById(creatorUserId) == null) {
             return false;
         }
-        ExpenseGroup group = new ExpenseGroup(generateGroupId(), groupName.trim(), creatorUserId, createdDate);
+        ExpenseGroup group = new ExpenseGroup(generateGroupId(), groupName.trim(), creatorUserId,
+                createdDate, generateJoinCode(), joinPassword == null ? "" : joinPassword.trim());
         addGroupDirect(group);
         // creator automatically becomes the first member
         addMembershipDirect(group.getGroupId(), creatorUserId, createdDate);
         return true;
+    }
+
+    /**
+     * Join flow: finds the group by join code, validates the optional
+     * password, and adds the user as a member. Returns an error message,
+     * or null on success.
+     */
+    public String joinGroupByCode(String joinCode, String joinPassword, String userId) {
+        if (joinCode == null || joinCode.trim().isEmpty()) {
+            return "Enter the group join code.";
+        }
+        if (userManager.findUserById(userId) == null) {
+            return "Unknown user.";
+        }
+        ExpenseGroup target = findGroupByJoinCode(joinCode);
+        if (target == null) {
+            return "No group found with that join code.";
+        }
+        String required = target.getJoinPassword();
+        if (required != null && !required.isEmpty()) {
+            if (joinPassword == null || !joinPassword.equals(required)) {
+                return "Wrong group password.";
+            }
+        }
+        if (isMember(target.getGroupId(), userId)) {
+            return "You are already a member of " + target.getGroupName() + ".";
+        }
+        addMembershipDirect(target.getGroupId(), userId, DateUtil.today());
+        return null;
+    }
+
+    public ExpenseGroup findGroupByJoinCode(String joinCode) {
+        if (joinCode == null) {
+            return null;
+        }
+        for (int i = 0; i < groupCount; i++) {
+            if (groups[i].getJoinCode() != null
+                    && groups[i].getJoinCode().equalsIgnoreCase(joinCode.trim())) {
+                return groups[i];
+            }
+        }
+        return null;
     }
 
     public boolean addMember(String groupId, String userId) {

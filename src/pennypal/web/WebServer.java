@@ -322,7 +322,8 @@ public class WebServer {
             case "/api/group-create": {
                 String groupName = Json.getString(body, "name");
                 String userId = Json.getString(body, "userId");
-                boolean ok = groupManager.createGroup(groupName, userId, DateUtil.today());
+                boolean ok = groupManager.createGroup(groupName, userId, DateUtil.today(),
+                        Json.getString(body, "password"));
                 if (ok) {
                     try {
                         fileManager.saveGroups();
@@ -331,9 +332,36 @@ public class WebServer {
                         sendJson(ex, 500, "{\"error\":\"Group created in memory but file save failed.\"}");
                         return;
                     }
-                    sendJson(ex, 200, "{\"ok\":true}");
+                    // find the just-created group (the one this user created most recently)
+                    pennypal.model.ExpenseGroup mine = null;
+                    pennypal.model.ExpenseGroup[] allGroups = groupManager.getGroupsArray();
+                    for (int i = groupManager.getGroupCount() - 1; i >= 0; i--) {
+                        if (allGroups[i].getCreatedByUserId().equals(userId)
+                                && groupName.trim().equals(allGroups[i].getGroupName())) {
+                            mine = allGroups[i];
+                            break;
+                        }
+                    }
+                    String code = mine == null ? "" : mine.getJoinCode();
+                    sendJson(ex, 200, "{\"ok\":true,\"joinCode\":\"" + Json.escape(code) + "\"}");
                 } else {
                     sendJson(ex, 400, "{\"error\":\"Group name cannot be empty or contain '|'.\"}");
+                }
+                return;
+            }
+            case "/api/group-join": {
+                String error = groupManager.joinGroupByCode(
+                        Json.getString(body, "joinCode"),
+                        Json.getString(body, "password"),
+                        Json.getString(body, "userId"));
+                if (error == null) {
+                    try {
+                        fileManager.saveMemberships();
+                    } catch (IOException ignored) {
+                    }
+                    sendJson(ex, 200, "{\"ok\":true}");
+                } else {
+                    sendJson(ex, 400, "{\"error\":\"" + Json.escape(error) + "\"}");
                 }
                 return;
             }
@@ -532,7 +560,11 @@ public class WebServer {
         pennypal.model.ExpenseGroup group = groupManager.findGroupById(groupId);
 
         String[] members = groupManager.getMemberIds(groupId);
-        sb.append("{\"name\":\"").append(Json.escape(group.getGroupName())).append("\",\"members\":[");
+        sb.append("{\"name\":\"").append(Json.escape(group.getGroupName()))
+                .append("\",\"joinCode\":\"").append(Json.escape(group.getJoinCode()))
+                .append("\",\"hasPassword\":").append(group.getJoinPassword() != null
+                        && !group.getJoinPassword().isEmpty())
+                .append(",\"members\":[");
         for (int i = 0; i < members.length; i++) {
             if (i > 0) {
                 sb.append(",");

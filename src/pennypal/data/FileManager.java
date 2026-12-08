@@ -204,12 +204,26 @@ public class FileManager {
         int maxNumber = 0;
         while ((line = reader.readLine()) != null) {
             lineNo++;
-            String[] p = splitLine(line, 4);
+            String[] p = splitLine(line, 6);
             if (p == null) {
+                // accept old 4-field format (no join code/password)
+                String[] old = splitLine(line, 4);
+                if (old != null) {
+                    groupManager.addGroupDirect(new ExpenseGroup(old[0], old[1], old[2], old[3]));
+                    try {
+                        int num = Integer.parseInt(old[0].substring(1));
+                        if (num >= maxNumber) {
+                            maxNumber = num + 1;
+                        }
+                    } catch (Exception ignored) {
+                    }
+                    continue;
+                }
                 warn("groups.txt", lineNo, line);
                 continue;
             }
-            groupManager.addGroupDirect(new ExpenseGroup(p[0], p[1], p[2], p[3]));
+            groupManager.addGroupDirect(new ExpenseGroup(p[0], p[1], p[2], p[3],
+                    denz(p[4]), denz(p[5])));
             try {
                 int num = Integer.parseInt(p[0].substring(1));
                 if (num >= maxNumber) {
@@ -229,7 +243,8 @@ public class FileManager {
         for (int i = 0; i < count; i++) {
             ExpenseGroup g = groups[i];
             writer.write(g.getGroupId() + "|" + g.getGroupName() + "|"
-                    + g.getCreatedByUserId() + "|" + g.getCreatedDate());
+                    + g.getCreatedByUserId() + "|" + g.getCreatedDate()
+                    + "|" + nz(g.getJoinCode()) + "|" + nz(g.getJoinPassword()));
             writer.newLine();
         }
         writer.close();
