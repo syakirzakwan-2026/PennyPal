@@ -877,7 +877,55 @@ async function loadAdminOverview() {
     $("admin-users").querySelector("tbody").innerHTML = d.users
       .map((u) => `<tr><td>${u.id}</td><td>${u.name}</td><td>${u.role}</td></tr>`).join("");
     $("admin-areas").textContent = d.areas.join(", ");
+    $("admin-rates").innerHTML = d.rates.length
+      ? d.rates.map((r) => `${r.pair} = ${r.rate} (updated ${r.updated})`).join("<br>")
+      : "No stored rates.";
   } catch (e) {
-    $("admin-stats").innerHTML = `<p class="error">\${e.message}</p>`;
+    $("admin-stats").innerHTML = `<p class="error">${e.message}</p>`;
   }
 }
+
+
+// ---------- admin: reference data management ----------
+async function adminAction(endpoint, payload, msgId) {
+  try {
+    await api(endpoint, { userId: currentUser.userId, ...payload });
+    const msg = $(msgId);
+    msg.style.color = "var(--accent2)";
+    msg.textContent = "Done.";
+    loadAdminOverview();
+    setTimeout(() => (msg.textContent = ""), 3000);
+  } catch (e) {
+    const msg = $(msgId);
+    msg.style.color = "var(--danger)";
+    msg.textContent = e.message;
+  }
+}
+
+$("btn-admin-area-save").onclick = () => adminAction("/api/admin-area-save", {
+  area: $("admin-area").value, category: $("admin-category").value.toUpperCase(),
+  amount: $("admin-amount").value, currency: $("admin-currency").value.toUpperCase(),
+  university: $("admin-university").value, city: $("admin-city").value,
+  source: $("admin-source").value,
+}, "admin-area-message");
+
+$("btn-admin-area-delete").onclick = () => adminAction("/api/admin-area-delete", {
+  area: $("admin-area").value,
+}, "admin-area-message");
+
+$("btn-admin-rate-save").onclick = () => adminAction("/api/admin-rate-save", {
+  from: $("admin-rate-from").value.toUpperCase(), to: $("admin-rate-to").value.toUpperCase(),
+  rate: $("admin-rate-value").value,
+}, "admin-rate-message");
+
+$("btn-admin-rate-delete").onclick = () => adminAction("/api/admin-rate-delete", {
+  from: $("admin-rate-from").value.toUpperCase(), to: $("admin-rate-to").value.toUpperCase(),
+}, "admin-rate-message");
+
+$("btn-admin-user-delete").onclick = () => adminAction("/api/admin-user-delete", {
+  targetUserId: $("admin-delete-user").value.trim(),
+}, "admin-manage-message");
+
+$("btn-admin-group-delete").onclick = () => adminAction("/api/admin-group-delete", {
+  groupId: $("admin-delete-group").value.trim(),
+}, "admin-manage-message");

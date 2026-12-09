@@ -339,8 +339,46 @@
         <table id="admin-users"><thead><tr><th>ID</th><th>Name</th><th>Role</th></tr></thead><tbody></tbody></table>
       </div>
       <div class="card">
-        <h3>Reference data areas (living cost)</h3>
+        <h3>Living-cost reference (add / edit / delete)</h3>
+        <div class="form-row">
+          <input id="admin-area" placeholder="Area e.g. Bangsar">
+          <input id="admin-category" placeholder="Category e.g. FOOD">
+          <input id="admin-amount" placeholder="Monthly RM e.g. 650.00">
+          <input id="admin-currency" placeholder="Currency e.g. MYR" value="MYR">
+        </div>
+        <div class="form-row">
+          <input id="admin-university" placeholder="University (optional)">
+          <input id="admin-city" placeholder="City (optional)">
+          <input id="admin-source" placeholder="Source (optional)">
+          <button id="btn-admin-area-save" class="btn primary">Add / Update</button>
+          <button id="btn-admin-area-delete" class="btn">Delete area</button>
+        </div>
+        <p id="admin-area-message" class="error"></p>
         <p id="admin-areas" class="muted"></p>
+      </div>
+      <div class="card">
+        <h3>Exchange rates (add / update / delete)</h3>
+        <div class="form-row">
+          <input id="admin-rate-from" placeholder="From e.g. MYR">
+          <input id="admin-rate-to" placeholder="To e.g. BDT">
+          <input id="admin-rate-value" placeholder="Rate e.g. 28.0">
+          <button id="btn-admin-rate-save" class="btn primary">Add / Update</button>
+          <button id="btn-admin-rate-delete" class="btn">Delete</button>
+        </div>
+        <p id="admin-rate-message" class="error"></p>
+        <p id="admin-rates" class="muted"></p>
+      </div>
+      <div class="card">
+        <h3>Manage users and groups</h3>
+        <div class="form-row">
+          <input id="admin-delete-user" placeholder="User ID to delete e.g. U006">
+          <button id="btn-admin-user-delete" class="btn">Delete user</button>
+        </div>
+        <div class="form-row">
+          <input id="admin-delete-group" placeholder="Group ID to delete e.g. G001">
+          <button id="btn-admin-group-delete" class="btn">Delete group</button>
+        </div>
+        <p id="admin-manage-message" class="error"></p>
       </div>
     </section>
 

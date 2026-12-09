@@ -471,6 +471,112 @@ public class WebServer {
                 sendJson(ex, 200, buildAdminOverviewJson());
                 return;
             }
+            case "/api/admin-area-save": {
+                if (!isAdmin(ex, Json.getString(body, "userId"))) return;
+                String uni = Json.getString(body, "university");
+                String city = Json.getString(body, "city");
+                if (uni.isEmpty() || city.isEmpty()) {
+                    // inherit from an existing row of the same area when omitted
+                    pennypal.model.LivingCostProfile[] existing = currencyConverter.getLivingCostsForArea(
+                            Json.getString(body, "area"));
+                    if (existing.length > 0) {
+                        if (uni.isEmpty()) uni = existing[0].getUniversity();
+                        if (city.isEmpty()) city = existing[0].getCity();
+                    }
+                }
+                String err = currencyConverter.upsertLivingCost(
+                        uni,
+                        city,
+                        Json.getString(body, "area"),
+                        Json.getString(body, "category"),
+                        Math.round(Double.parseDouble(Json.getString(body, "amount")) * 100),
+                        Json.getString(body, "currency"),
+                        Json.getString(body, "source").isEmpty() ? "Admin entry" : Json.getString(body, "source"),
+                        DateUtil.today(),
+                        pennypal.model.LivingCostProfile.TYPE_RESEARCHED);
+                if (err == null) {
+                    saveAreasSafe();
+                    sendJson(ex, 200, "{\"ok\":true}");
+                } else {
+                    sendJson(ex, 400, "{\"error\":\"" + Json.escape(err) + "\"}");
+                }
+                return;
+            }
+            case "/api/admin-area-delete": {
+                if (!isAdmin(ex, Json.getString(body, "userId"))) return;
+                int removed = currencyConverter.deleteLivingCostArea(Json.getString(body, "area"));
+                if (removed > 0) {
+                    saveAreasSafe();
+                    sendJson(ex, 200, "{\"ok\":true,\"removed\":" + removed + "}");
+                } else {
+                    sendJson(ex, 400, "{\"error\":\"No reference rows found for that area.\"}");
+                }
+                return;
+            }
+            case "/api/admin-rate-save": {
+                if (!isAdmin(ex, Json.getString(body, "userId"))) return;
+                String err = currencyConverter.upsertRate(
+                        Json.getString(body, "from"), Json.getString(body, "to"),
+                        Double.parseDouble(Json.getString(body, "rate")),
+                        Json.getString(body, "source").isEmpty() ? "Admin entry" : Json.getString(body, "source"),
+                        DateUtil.today(), "ADMIN_ENTRY");
+                if (err == null) {
+                    saveRatesSafe();
+                    sendJson(ex, 200, "{\"ok\":true}");
+                } else {
+                    sendJson(ex, 400, "{\"error\":\"" + Json.escape(err) + "\"}");
+                }
+                return;
+            }
+            case "/api/admin-rate-delete": {
+                if (!isAdmin(ex, Json.getString(body, "userId"))) return;
+                boolean ok = currencyConverter.deleteRate(
+                        Json.getString(body, "from"), Json.getString(body, "to"));
+                if (ok) {
+                    saveRatesSafe();
+                    sendJson(ex, 200, "{\"ok\":true}");
+                } else {
+                    sendJson(ex, 400, "{\"error\":\"Rate pair not found.\"}");
+                }
+                return;
+            }
+            case "/api/admin-user-delete": {
+                if (!isAdmin(ex, Json.getString(body, "userId"))) return;
+                String targetId = Json.getString(body, "targetUserId");
+                if (targetId.equals(Json.getString(body, "userId"))) {
+                    sendJson(ex, 400, "{\"error\":\"You cannot delete your own admin account.\"}");
+                    return;
+                }
+                User target = userManager.findUserById(targetId);
+                if (target == null) {
+                    sendJson(ex, 400, "{\"error\":\"User not found.\"}");
+                    return;
+                }
+                if (!(target instanceof pennypal.model.Student)) {
+                    sendJson(ex, 400, "{\"error\":\"Only student accounts can be deleted.\"}");
+                    return;
+                }
+                boolean ok = userManager.deleteUser(targetId);
+                if (ok) {
+                    fileManager.saveUsers();
+                    sendJson(ex, 200, "{\"ok\":true}");
+                } else {
+                    sendJson(ex, 400, "{\"error\":\"User not found.\"}");
+                }
+                return;
+            }
+            case "/api/admin-group-delete": {
+                if (!isAdmin(ex, Json.getString(body, "userId"))) return;
+                boolean ok = groupManager.deleteGroup(Json.getString(body, "groupId"));
+                if (ok) {
+                    fileManager.saveGroups();
+                    fileManager.saveMemberships();
+                    sendJson(ex, 200, "{\"ok\":true}");
+                } else {
+                    sendJson(ex, 400, "{\"error\":\"Group not found.\"}");
+                }
+                return;
+            }
             case "/api/chat": {
                 String question = Json.getString(body, "message").toLowerCase();
                 sendJson(ex, 200, "{\"reply\":\"" + Json.escape(faqAnswer(question)) + "\"}");
@@ -904,6 +1010,50 @@ public class WebServer {
         return sb.toString();
     }
 
+    /** Returns true and sends a 403 when the user is not an admin. */
+    private boolean isAdmin(HttpExchange ex, String userId) throws IOException {
+        User requester = userManager.findUserById(userId);
+        if (!(requester instanceof pennypal.model.Admin)) {
+            sendJson(ex, 403, "{\"error\":\"Admin access required.\"}");
+            return false;
+        }
+        return true;
+    }
+
+    private void saveAreasSafe() {
+        try {
+            java.io.PrintWriter pw = new java.io.PrintWriter(
+                    new java.io.FileWriter("data/living_cost.txt", java.nio.charset.StandardCharsets.UTF_8));
+            pennypal.model.LivingCostProfile[] rows = currencyConverter.getLivingCostsArray();
+            for (int i = 0; i < currencyConverter.getLivingCostCount(); i++) {
+                pennypal.model.LivingCostProfile r = rows[i];
+                pw.println(r.getUniversity() + "|" + r.getCity() + "|" + r.getArea() + "|"
+                        + r.getCategory() + "|" + r.getEstimatedAmountInCents() + "|" + r.getCurrency()
+                        + "|" + r.getSource() + "|" + r.getLastUpdated() + "|" + r.getDataType());
+            }
+            pw.close();
+        } catch (IOException e) {
+            System.out.println("Warning: saving living_cost.txt failed: " + e.getMessage());
+        }
+    }
+
+    private void saveRatesSafe() {
+        try {
+            java.io.PrintWriter pw = new java.io.PrintWriter(
+                    new java.io.FileWriter("data/exchange_rates.txt", java.nio.charset.StandardCharsets.UTF_8));
+            String[] pairs = currencyConverter.getRatePairs();
+            // rewrite from raw arrays via converter getters
+            String[][] raw = currencyConverter.getRatesRaw();
+            for (int i = 0; i < raw.length; i++) {
+                pw.println(raw[i][0] + "|" + raw[i][1] + "|" + raw[i][2] + "|"
+                        + raw[i][3] + "|" + raw[i][4] + "|" + raw[i][5]);
+            }
+            pw.close();
+        } catch (IOException e) {
+            System.out.println("Warning: saving exchange_rates.txt failed: " + e.getMessage());
+        }
+    }
+
     /** System statistics and reference data for the admin overview page. */
     private String buildAdminOverviewJson() {
         StringBuilder sb = new StringBuilder();
@@ -965,6 +1115,16 @@ public class WebServer {
                 sb.append(",");
             }
             sb.append("\"").append(Json.escape(areas[i])).append("\"");
+        }
+        sb.append("],\"rates\":[");
+        String[][] raw = currencyConverter.getRatesRaw();
+        for (int i = 0; i < raw.length; i++) {
+            if (i > 0) {
+                sb.append(",");
+            }
+            sb.append("{\"pair\":\"").append(Json.escape(raw[i][0] + " -> " + raw[i][1]))
+                    .append("\",\"rate\":\"").append(raw[i][2])
+                    .append("\",\"updated\":\"").append(Json.escape(raw[i][4])).append("\"}");
         }
         sb.append("]}");
         return sb.toString();

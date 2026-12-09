@@ -206,6 +206,38 @@ public class GroupManager {
         return result;
     }
 
+    /** Deletes a group and all its memberships. Returns false when the ID is unknown. */
+    public boolean deleteGroup(String groupId) {
+        int idx = -1;
+        for (int i = 0; i < groupCount; i++) {
+            if (groups[i].getGroupId().equals(groupId)) {
+                idx = i;
+                break;
+            }
+        }
+        if (idx < 0) {
+            return false;
+        }
+        for (int j = idx; j < groupCount - 1; j++) {
+            groups[j] = groups[j + 1];
+        }
+        groups[groupCount - 1] = null;
+        groupCount--;
+        // remove all membership entries of this group (left shift)
+        int write = 0;
+        for (int read = 0; read < membershipCount; read++) {
+            if (memberGroupIds[read].equals(groupId)) {
+                continue;
+            }
+            memberGroupIds[write] = memberGroupIds[read];
+            memberUserIds[write] = memberUserIds[read];
+            memberJoinedDates[write] = memberJoinedDates[read];
+            write++;
+        }
+        membershipCount = write;
+        return true;
+    }
+
     public ExpenseGroup findGroupById(String groupId) {
         for (int i = 0; i < groupCount; i++) {
             if (groups[i].getGroupId().equals(groupId)) {

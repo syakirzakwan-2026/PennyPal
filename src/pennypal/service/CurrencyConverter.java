@@ -94,6 +94,124 @@ public class CurrencyConverter {
         return rateValue[idx];
     }
 
+    public LivingCostProfile[] getLivingCostsArray() {
+        return livingCosts;
+    }
+
+    public int getLivingCostCount() {
+        return livingCostCount;
+    }
+
+    /** Returns [base, target, rate, source, updated, type] per stored rate. */
+    public String[][] getRatesRaw() {
+        String[][] result = new String[rateCount][6];
+        for (int i = 0; i < rateCount; i++) {
+            result[i][0] = rateBase[i];
+            result[i][1] = rateTarget[i];
+            result[i][2] = String.valueOf(rateValue[i]);
+            result[i][3] = rateSource[i];
+            result[i][4] = rateUpdated[i];
+            result[i][5] = rateType[i];
+        }
+        return result;
+    }
+
+    /** Adds or updates a living-cost row (matched by area+category). Returns error message or null. */
+    public String upsertLivingCost(String university, String city, String area, String category,
+                                   long amountCents, String currency, String source,
+                                   String lastUpdated, String dataType) {
+        if (area == null || area.trim().isEmpty() || category == null || category.trim().isEmpty()) {
+            return "Area and category are required.";
+        }
+        if (amountCents <= 0) {
+            return "Amount must be greater than zero.";
+        }
+        for (int i = 0; i < livingCostCount; i++) {
+            if (livingCosts[i].getArea().equalsIgnoreCase(area.trim())
+                    && livingCosts[i].getCategory().equalsIgnoreCase(category.trim())) {
+                // edit existing row
+                livingCosts[i] = new LivingCostProfile(university, city, area.trim(), category.trim(),
+                        amountCents, currency, source, lastUpdated, dataType);
+                return null;
+            }
+        }
+        if (livingCostCount >= livingCosts.length) {
+            return "Living-cost storage is full.";
+        }
+        addLivingCostDirect(new LivingCostProfile(university, city, area.trim(), category.trim(),
+                amountCents, currency, source, lastUpdated, dataType));
+        return null;
+    }
+
+    /** Deletes all living-cost rows for one area. Returns count removed. */
+    public int deleteLivingCostArea(String area) {
+        int removed = 0;
+        for (int i = 0; i < livingCostCount; i++) {
+            if (livingCosts[i].getArea().equalsIgnoreCase(area.trim())) {
+                // shift left overwriting this row
+                for (int j = i; j < livingCostCount - 1; j++) {
+                    livingCosts[j] = livingCosts[j + 1];
+                }
+                livingCosts[livingCostCount - 1] = null;
+                livingCostCount--;
+                removed++;
+                i--; // recheck this index after the shift
+            }
+        }
+        return removed;
+    }
+
+    /** Adds or updates an exchange rate for a currency pair. Returns error message or null. */
+    public String upsertRate(String base, String target, double rate, String source,
+                             String updated, String dataType) {
+        if (base == null || target == null || base.trim().isEmpty() || target.trim().isEmpty()) {
+            return "Base and target currencies are required.";
+        }
+        if (rate <= 0) {
+            return "Rate must be greater than zero.";
+        }
+        for (int i = 0; i < rateCount; i++) {
+            if (rateBase[i].equalsIgnoreCase(base.trim()) && rateTarget[i].equalsIgnoreCase(target.trim())) {
+                rateValue[i] = rate;
+                rateSource[i] = source;
+                rateUpdated[i] = updated;
+                rateType[i] = dataType;
+                return null;
+            }
+        }
+        addRateDirect(base.trim(), target.trim(), rate, source, updated, dataType);
+        return null;
+    }
+
+    /** Deletes a rate pair. Returns true when removed. */
+    public boolean deleteRate(String base, String target) {
+        for (int i = 0; i < rateCount; i++) {
+            if (rateBase[i].equalsIgnoreCase(base.trim()) && rateTarget[i].equalsIgnoreCase(target.trim())) {
+                for (int j = i; j < rateCount - 1; j++) {
+                    rateBase[j] = rateBase[j + 1];
+                    rateTarget[j] = rateTarget[j + 1];
+                    rateValue[j] = rateValue[j + 1];
+                    rateSource[j] = rateSource[j + 1];
+                    rateUpdated[j] = rateUpdated[j + 1];
+                    rateType[j] = rateType[j + 1];
+                }
+                rateCount--;
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** All stored rate pairs as display strings. */
+    public String[] getRatePairs() {
+        String[] result = new String[rateCount];
+        for (int i = 0; i < rateCount; i++) {
+            result[i] = rateBase[i] + " -> " + rateTarget[i] + " = " + rateValue[i]
+                    + " (" + rateUpdated[i] + ")";
+        }
+        return result;
+    }
+
     /** Living-cost records for one area (case-insensitive match). */
     public LivingCostProfile[] getLivingCostsForArea(String area) {
         if (area == null || area.trim().isEmpty()) {

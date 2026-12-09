@@ -111,6 +111,21 @@ public class UserManager {
         return null;
     }
 
+    /** Deletes a user account. Returns false when the ID is unknown. */
+    public boolean deleteUser(String userId) {
+        for (int i = 0; i < userCount; i++) {
+            if (users[i].getUserId().equals(userId)) {
+                for (int j = i; j < userCount - 1; j++) {
+                    users[j] = users[j + 1];
+                }
+                users[userCount - 1] = null;
+                userCount--;
+                return true;
+            }
+        }
+        return false;
+    }
+
     public User findUserByEmail(String email) {
         if (email == null) {
             return null;

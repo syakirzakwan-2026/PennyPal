@@ -127,11 +127,24 @@ public class FileManager {
             lineNo++;
             String[] p = splitLine(line, 11);
             if (p == null) {
-                // accept old 10-field format too (no username)
+                // accept old 10-field format (no username)
                 String[] old = splitLine(line, 10);
-                if (old != null && old[1].equals("STUDENT")) {
-                    userManager.addUserDirect(new Student(old[0], old[2], old[3], old[4],
-                            old[2].replaceAll("\\s+", "").toLowerCase(), old[5], old[6], old[7], old[8], old[9]));
+                if (old != null) {
+                    if (old[1].equals("STUDENT")) {
+                        userManager.addUserDirect(new Student(old[0], old[2], old[3], old[4],
+                                old[2].replaceAll("\\s+", "").toLowerCase(), old[5], old[6], old[7], old[8], old[9]));
+                    } else if (old[1].equals("ADMIN")) {
+                        userManager.addUserDirect(new Admin(old[0], old[2], old[3], old[4], "standard"));
+                    } else {
+                        warn("users.txt", lineNo, line);
+                    }
+                    try {
+                        int num = Integer.parseInt(old[0].substring(1));
+                        if (num >= maxNumber) {
+                            maxNumber = num + 1;
+                        }
+                    } catch (Exception ignored) {
+                    }
                     continue;
                 }
                 warn("users.txt", lineNo, line);
