@@ -471,8 +471,17 @@ public class WebServer {
                 sendJson(ex, 200, buildAdminOverviewJson());
                 return;
             }
-            case "/api/admin-area-save": {
+                        case "/api/admin-area-save": {
                 if (!isAdmin(ex, Json.getString(body, "userId"))) return;
+                if (Json.getString(body, "category").trim().isEmpty()) {
+                    sendJson(ex, 400, "{\"error\":\"Category is required (e.g. FOOD, RENT, UTILITIES, TRANSPORT).\"}");
+                    return;
+                }
+                if (Json.getString(body, "amount").trim().isEmpty()) {
+                    sendJson(ex, 400, "{\"error\":\"Amount is required (monthly RM, e.g. 650.00).\"}");
+                    return;
+                }
+    if (!isAdmin(ex, Json.getString(body, "userId"))) return;
                 String uni = Json.getString(body, "university");
                 String city = Json.getString(body, "city");
                 if (uni.isEmpty() || city.isEmpty()) {
@@ -513,8 +522,13 @@ public class WebServer {
                 }
                 return;
             }
-            case "/api/admin-rate-save": {
+                        case "/api/admin-rate-save": {
                 if (!isAdmin(ex, Json.getString(body, "userId"))) return;
+                if (Json.getString(body, "rate").trim().isEmpty()) {
+                    sendJson(ex, 400, "{\"error\":\"Rate is required (e.g. 28.0).\"}");
+                    return;
+                }
+    if (!isAdmin(ex, Json.getString(body, "userId"))) return;
                 String err = currencyConverter.upsertRate(
                         Json.getString(body, "from"), Json.getString(body, "to"),
                         Double.parseDouble(Json.getString(body, "rate")),
