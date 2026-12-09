@@ -17,6 +17,9 @@ public class DemoData {
     public static void seed(UserManager userManager, GroupManager groupManager,
                             ExpenseManager expenseManager, SettlementManager settlementManager)
             throws Exception {
+        // admin account for the System Overview (admin@pennypal.test / admin123)
+        userManager.createAdmin("System Admin", "admin@pennypal.test", "admin123", "standard");
+
         pennypal.model.Student a = userManager.registerStudent("Student A", "studentA", "studenta@example.test",
                 "pass", "Example University", "Kuala Lumpur", "Bangsar", "MYR", "EN");
         pennypal.model.Student b = userManager.registerStudent("Student B", "studentB", "studentb@example.test",

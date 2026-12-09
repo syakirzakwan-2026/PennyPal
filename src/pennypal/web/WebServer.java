@@ -462,6 +462,15 @@ public class WebServer {
                 sendJson(ex, 200, buildAnalyticsJson(userId));
                 return;
             }
+            case "/api/admin-overview": {
+                User requester = userManager.findUserById(Json.getString(body, "userId"));
+                if (!(requester instanceof pennypal.model.Admin)) {
+                    sendJson(ex, 403, "{\"error\":\"Admin access required.\"}");
+                    return;
+                }
+                sendJson(ex, 200, buildAdminOverviewJson());
+                return;
+            }
             case "/api/chat": {
                 String question = Json.getString(body, "message").toLowerCase();
                 sendJson(ex, 200, "{\"reply\":\"" + Json.escape(faqAnswer(question)) + "\"}");
@@ -892,6 +901,72 @@ public class WebServer {
                     .append("\",\"cents\":").append(monthTotals[i]).append("}");
         }
         sb.append("],\"grandTotal\":\"").append(ExpenseManager.centsToString(grandTotal)).append("\"}");
+        return sb.toString();
+    }
+
+    /** System statistics and reference data for the admin overview page. */
+    private String buildAdminOverviewJson() {
+        StringBuilder sb = new StringBuilder();
+        int studentCount = 0;
+        int adminCount = 0;
+        User[] all = userManager.getUsersArray();
+        for (int i = 0; i < userManager.getUserCount(); i++) {
+            if (all[i] instanceof pennypal.model.Student) {
+                studentCount++;
+            } else {
+                adminCount++;
+            }
+        }
+        long totalExpenseCents = 0;
+        Expense[] allExpenses = expenseManager.getExpensesArray();
+        for (int i = 0; i < expenseManager.getExpenseCount(); i++) {
+            totalExpenseCents += allExpenses[i].getTotalCents();
+        }
+        long outstandingCents = 0;
+        Settlement[] allSettlements = settlementManager.getSettlementsArray();
+        int pendingCount = 0;
+        int paidCount = 0;
+        for (int i = 0; i < settlementManager.getSettlementCount(); i++) {
+            Settlement s = allSettlements[i];
+            if (s.getStatus().equals(Settlement.STATUS_PENDING)) {
+                pendingCount++;
+                outstandingCents += s.getAmountInCents();
+            } else if (s.getStatus().equals(Settlement.STATUS_PAID)) {
+                paidCount++;
+            }
+        }
+        sb.append("{\"students\":").append(studentCount)
+                .append(",\"admins\":").append(adminCount)
+                .append(",\"groups\":").append(groupManager.getGroupCount())
+                .append(",\"expenses\":").append(expenseManager.getExpenseCount())
+                .append(",\"totalExpense\":\"").append(ExpenseManager.centsToString(totalExpenseCents))
+                .append("\",\"settlements\":").append(settlementManager.getSettlementCount())
+                .append(",\"pending\":").append(pendingCount)
+                .append(",\"paid\":").append(paidCount)
+                .append(",\"outstanding\":\"").append(ExpenseManager.centsToString(outstandingCents))
+                .append("\",\"reminders\":").append(reminderManager.getReminderCount())
+                .append(",\"trips\":").append(tripManager.getTripCount())
+                .append(",\"users\":[");
+        boolean first = true;
+        for (int i = 0; i < userManager.getUserCount(); i++) {
+            if (!first) {
+                sb.append(",");
+            }
+            first = false;
+            User u = all[i];
+            sb.append("{\"id\":\"").append(u.getUserId())
+                    .append("\",\"name\":\"").append(Json.escape(u.getFullName()))
+                    .append("\",\"role\":\"").append(u.getRoleName()).append("\"}");
+        }
+        sb.append("],\"areas\":[");
+        String[] areas = currencyConverter.getAllAreas();
+        for (int i = 0; i < areas.length; i++) {
+            if (i > 0) {
+                sb.append(",");
+            }
+            sb.append("\"").append(Json.escape(areas[i])).append("\"");
+        }
+        sb.append("]}");
         return sb.toString();
     }
 

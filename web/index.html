@@ -72,6 +72,7 @@
       <button class="tab" data-tab="trips">Trips</button>
       <button class="tab" data-tab="ai">AI Insights</button>
       <button class="tab" data-tab="profile">Profile</button>
+      <button class="tab hidden" data-tab="admin" id="admin-tab-btn">Admin</button>
     </nav>
     <div class="user-area">
       <span id="welcome-label"></span>
@@ -326,6 +327,21 @@
         <p id="trip-create-message" class="error"></p>
       </div>
       <div id="trips-container"></div>
+    </section>
+
+    <!-- Admin tab -->
+    <section id="tab-admin" class="tab-page hidden">
+      <h2>Admin — System Overview</h2>
+      <p class="notice">Read-only system statistics and reference data. Admin accounts cannot record expenses.</p>
+      <div class="trip-stats" id="admin-stats"></div>
+      <div class="card">
+        <h3>Registered users</h3>
+        <table id="admin-users"><thead><tr><th>ID</th><th>Name</th><th>Role</th></tr></thead><tbody></tbody></table>
+      </div>
+      <div class="card">
+        <h3>Reference data areas (living cost)</h3>
+        <p id="admin-areas" class="muted"></p>
+      </div>
     </section>
 
     <!-- Profile tab -->

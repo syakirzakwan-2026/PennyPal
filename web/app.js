@@ -96,8 +96,14 @@ function enterApp() {
 
   $("app-screen").classList.remove("hidden");
   $("welcome-label").textContent = `Hi, ${currentUser.username || currentUser.name} (${currentUser.userId})`;
-  // always land on the AI Home page after signing in
-  goTab("home");
+  // admins land on their System Overview; students on the AI Home page
+  if (currentUser.role === "Admin") {
+    $("admin-tab-btn").classList.remove("hidden");
+    goTab("admin");
+  } else {
+    $("admin-tab-btn").classList.add("hidden");
+    goTab("home");
+  }
   if (!homeMessages.children.length) {
     addHomeMsg("bot", "Welcome back, " + currentUser.name + "! 👋 I can check who owes you, "
       + "explain how splitting works, or walk you through settling up. What would you like to do?");
@@ -463,6 +469,7 @@ async function refreshAll() {
       loadProfile(),
       loadAnalytics(),
       loadTrips(),
+      loadAdminOverview(),
     ]);
   } catch (e) {
     console.error(e);
@@ -854,3 +861,23 @@ $("btn-gate-join").onclick = async () => {
     $("gate-join-message").textContent = e.message;
   }
 };
+
+
+// ---------- admin overview ----------
+async function loadAdminOverview() {
+  if (currentUser.role !== "Admin") return;
+  try {
+    const d = await api("/api/admin-overview", { userId: currentUser.userId });
+    $("admin-stats").innerHTML = [
+      ["Students", d.students], ["Admins", d.admins], ["Groups", d.groups],
+      ["Expenses", d.expenses], ["Total expenses", "MYR " + d.totalExpense],
+      ["Settlements", d.settlements], ["Pending", d.pending], ["Paid", d.paid],
+      ["Outstanding", "MYR " + d.outstanding], ["Reminders", d.reminders], ["Trips", d.trips],
+    ].map(([label, v]) => `<div class="trip-stat"><div class="v">${v}</div><div class="l">${label}</div></div>`).join("");
+    $("admin-users").querySelector("tbody").innerHTML = d.users
+      .map((u) => `<tr><td>${u.id}</td><td>${u.name}</td><td>${u.role}</td></tr>`).join("");
+    $("admin-areas").textContent = d.areas.join(", ");
+  } catch (e) {
+    $("admin-stats").innerHTML = `<p class="error">\${e.message}</p>`;
+  }
+}
